@@ -110,3 +110,10 @@ fun RestorePasswordDialog(backup: ByteArray, onRestore: (String) -> Unit, onCanc
         },
     )
 }
+
+/** APP-RULES 307: what a restore on a device in use added. */
+fun mergedText(r: com.jurisgames.tasks.core.MergedItem): String = when {
+    r.added == 0u && r.lists == 0u -> tr("Nothing new in that backup: its tasks are already here")
+    r.lists == 0u -> if (r.added == 1u) tr("Added 1 task from the backup") else tr("Added {n} tasks from the backup", "n" to r.added)
+    else -> tr("Added {n} tasks from the backup ({l} new lists)", "n" to r.added, "l" to r.lists)
+}

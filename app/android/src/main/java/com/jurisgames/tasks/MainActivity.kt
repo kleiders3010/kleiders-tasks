@@ -74,6 +74,11 @@ class MainActivity : ComponentActivity() {
                         if (password == null && com.jurisgames.tasks.core.backupNeedsPassword(bytes)) {
                             com.jurisgames.tasks.ui.PendingRestore.bytes = bytes
                             null
+                        } else if (!node.isPristine()) {
+                            // APP-RULES 273/307: this phone is in use: the backup's tasks are added to its lists
+                            val r = node.mergeBackup(bytes, password)
+                            com.jurisgames.tasks.ui.Notice.text = com.jurisgames.tasks.ui.mergedText(r)
+                            null
                         } else app.restoreFrom(bytes, password)
                     }
                     if (restored != null) {
@@ -140,11 +145,11 @@ class MainActivity : ComponentActivity() {
                 startActivity(Intent.createChooser(send, tr("Export {name}", "name" to l.name)))
             }, onImport = { importList.launch(arrayOf("*/*")) }, onPrint = { name, html -> Printing.print(this, name, html) })
             // Only someone with a shared list is told about shared lists (cold UX review U-T5).
-            var blocked by remember { mutableStateOf(app.node.groups().any { !it.personal } && BackgroundCheck.shouldExplain(this@MainActivity)) }
+            var blocked by remember { mutableStateOf((app.node.groups().any { !it.personal } || app.node.devices().size > 1) && BackgroundCheck.shouldExplain(this@MainActivity)) }
             if (blocked) androidx.compose.material3.AlertDialog(
                 onDismissRequest = { blocked = false },
                 title = { androidx.compose.material3.Text(tr("Updates only while the app is open")) },
-                text = { androidx.compose.material3.Text(tr("This phone is stopping Tasks from syncing in the background, so shared lists only update while the app is open. To fix it, allow background activity for Tasks in its battery settings.")) },
+                text = { androidx.compose.material3.Text(tr("This phone is stopping Tasks from syncing in the background, so shared lists and your other devices only update while the app is open. To fix it, allow background activity for Tasks in its battery settings.")) },
                 confirmButton = {
                     androidx.compose.material3.TextButton(onClick = { blocked = false; BackgroundCheck.openSettings(this@MainActivity) }, modifier = androidx.compose.ui.Modifier.testTag("bgSettings")) {
                         androidx.compose.material3.Text(tr("Battery settings"))

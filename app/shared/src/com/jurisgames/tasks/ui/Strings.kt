@@ -44,7 +44,7 @@ val CORE_WORDS: Map<String?, String> = mapOf(
     "wrong backup password" to "Wrong backup password.",
     "password too short" to "The password is too short.",  // built: a Rust core message (crates/), translated by tr() at run time
     "no link code found for these words: check them, or it may have expired" to "No link code has these words. Check them; a code also stops working after a while.",  // built: a Rust core message (crates/), translated by tr() at run time
-    "This is a device link code, not an invite. Open ☰ › Link to my other device." to "This is a device link code, not an invite. Open ☰ › Link to my other device.",
+    "This is a device link code, not an invite. Open ☰ › Enter a link code." to "This is a device link code, not an invite. Open ☰ › Enter a link code.",
     "This is an invite to a list, not a device link. Open ☰ › Join a shared list." to "This is an invite to a list, not a device link. Open ☰ › Join a shared list.",  // built: a Rust core message (crates/), translated by tr() at run time
     "This isn't a Tasks backup file." to "This isn't a Tasks backup file.",
 )
@@ -328,18 +328,12 @@ val ES: Map<String, String> = mapOf(
     "Asked to join {group} (from {who}). You're let in as soon as they're online." to
         "Pediste entrar a {group} (de {who}). Entrás apenas esa persona esté conectada.",
     "That code didn't work. Check it with the person who sent it." to "Ese código no funcionó. Revisalo con quien te lo mandó.",
-    "Link another device" to "Vincular otro dispositivo",
-    "On your other device, open ☰ › Link to my other device, then enter this code or scan it." to
-        "En tu otro dispositivo abrí ☰ › Vincular con mi otro dispositivo y escribí este código o escanealo.",
     "Invite to {name}" to "Invitar a {name}",
     "Anyone with this link or code can open this list and join, until it expires. Share it only with the people you invite." to
         "Cualquiera con este enlace o código puede abrir esta lista y unirse, hasta que venza. Compartilo solo con quienes invitás.",
     "Your name" to "Tu nombre",
     "Linking: this device joins your other one as soon as it's online" to "Vinculando: este dispositivo se une al otro apenas esté conectado",
-    "Your devices ({n}) · Link another device" to "Tus dispositivos ({n}) · Vincular otro",
-    "Link to my other device" to "Vincular con mi otro dispositivo",
     "Import a list file" to "Importar un archivo de lista",
-    "Restore from a backup" to "Restaurar desde una copia",
     "Please update to keep using shared lists: {v}" to "Actualizá para seguir usando las listas compartidas: {v}",
     "Update" to "Actualizar",
     "A newer version is available to use certain features" to "Hay una versión nueva para usar algunas funciones",
@@ -352,7 +346,6 @@ val ES: Map<String, String> = mapOf(
     "Your previous device can still see {n} shared lists. Lost or stolen?" to "Tu dispositivo anterior todavía puede ver {n} listas compartidas. ¿Se perdió o te lo robaron?",
     "Remove it" to "Quitarlo",
     "Keep it" to "Dejarlo",
-    "Using Tasks on another device? Link to it" to "¿Usás Tasks en otro dispositivo? Vinculalo",
     "Link copied" to "Enlace copiado",
     "Copy link" to "Copiar enlace",
     "Or send them this code" to "O mandales este código",
@@ -378,7 +371,7 @@ val ES: Map<String, String> = mapOf(
     // messages from the core
     "no link code found for these words: check them, or it may have expired" to "No hay un código de vínculo con esas palabras: revisalas, o puede haber vencido",  // built: a Rust core message (crates/), translated by tr() at run time
     "This is an invite to a list, not a device link. Open ☰ › Join a shared list." to "Esto es una invitación, no un vínculo de dispositivo: usá ☰ › Unirme a una lista compartida",  // built: a Rust core message (crates/), translated by tr() at run time
-    "This is a device link code, not an invite. Open ☰ › Link to my other device." to "Esto es un código para vincular un dispositivo, no una invitación. Abrí ☰ › Vincular con mi otro dispositivo.",
+    "This is a device link code, not an invite. Open ☰ › Enter a link code." to "Esto es un código para vincular un dispositivo, no una invitación. Abrí ☰ › Escribir un código para vincular.",
 
     // undo someone's changes
     "Undo someone's changes" to "Deshacer los cambios de alguien",
@@ -406,8 +399,8 @@ val ES: Map<String, String> = mapOf(
     "Share invite" to "Compartir invitación",
     "Export {name}" to "Exportar {name}",
     "Updates only while the app is open" to "Solo se actualiza con la app abierta",
-    "This phone is stopping Tasks from syncing in the background, so shared lists only update while the app is open. To fix it, allow background activity for Tasks in its battery settings." to
-        "Este teléfono no deja que Tasks se sincronice en segundo plano, así que las listas compartidas solo se actualizan con la app abierta. Para arreglarlo, permití la actividad en segundo plano de Tasks en sus ajustes de batería.",
+    "This phone is stopping Tasks from syncing in the background, so shared lists and your other devices only update while the app is open. To fix it, allow background activity for Tasks in its battery settings." to
+        "Este teléfono no deja que Tasks se sincronice en segundo plano, así que las listas compartidas y tus otros dispositivos solo se actualizan con la app abierta. Para arreglarlo, permití la actividad en segundo plano de Tasks en sus ajustes de batería.",
     "Battery settings" to "Ajustes de batería",
     "Not now" to "Ahora no",
     "Reminders on time" to "Recordatorios a horario",
@@ -422,4 +415,24 @@ val ES: Map<String, String> = mapOf(
     "Quit" to "Salir",
     "Add an image" to "Agregar una imagen",
     "Restore from a backup file" to "Restaurar desde un archivo de copia",
+    "Show a link code" to "Mostrar un código para vincular",
+    "Enter a link code" to "Escribir un código para vincular",
+    "On your other device, open Tasks and tap Enter a link code (on its first screen or in its menu), then type this code or scan it." to "En tu otro dispositivo, abrí Tasks y tocá Escribir un código para vincular (en su primera pantalla o en su menú), y escribí este código o escanealo.",
+    "Using Tasks on another device? Enter a link code" to "¿Usás Tasks en otro dispositivo? Escribí un código para vincular",
+    "Your devices ({n})" to "Tus dispositivos ({n})",
+    "Your devices" to "Tus dispositivos",
+    "These devices have your lists and get every change." to "Estos dispositivos tienen tus listas y reciben cada cambio.",
+    "{name} (this device)" to "{name} (este dispositivo)",
+    "This device" to "Este dispositivo",
+    "Another device" to "Otro dispositivo",
+    "that device" to "ese dispositivo",
+    "Remove {name}?" to "¿Quitar {name}?",
+    "It stops getting new changes. What it already has stays on it until it is reset or Tasks is uninstalled there." to "Deja de recibir cambios nuevos. Lo que ya tiene queda ahí hasta que se restablezca o se desinstale Tasks en ese dispositivo.",
+    "Removed {name}" to "Se quitó {name}",
+    "Couldn't remove it. Try again." to "No se pudo quitar. Probá de nuevo.",
+    "Nothing new in that backup: its tasks are already here" to "Nada nuevo en esa copia: sus tareas ya están acá",
+    "Added 1 task from the backup" to "Se agregó 1 tarea desde la copia",
+    "Added {n} tasks from the backup" to "Se agregaron {n} tareas desde la copia",
+    "Added {n} tasks from the backup ({l} new lists)" to "Se agregaron {n} tareas desde la copia ({l} listas nuevas)",
+    "Restore failed" to "No se pudo restaurar",
 )

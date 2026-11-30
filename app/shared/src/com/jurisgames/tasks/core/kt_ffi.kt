@@ -821,6 +821,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_measure_extra_endpoints(
     ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_merge_backup(
+    ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_move_task(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_move_task_next_to(
@@ -1031,6 +1033,8 @@ internal object UniffiLib {
     ): Int
     external fun uniffi_kt_ffi_fn_method_ktnode_measure_extra_endpoints(`ptr`: Long,`extra`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
+    external fun uniffi_kt_ffi_fn_method_ktnode_merge_backup(`ptr`: Long,`backup`: RustBuffer.ByValue,`password`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_move_task(`ptr`: Long,`listId`: RustBuffer.ByValue,`taskId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_kt_ffi_fn_method_ktnode_move_task_next_to(`ptr`: Long,`listId`: RustBuffer.ByValue,`taskId`: RustBuffer.ByValue,`otherId`: RustBuffer.ByValue,`after`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -1420,6 +1424,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_measure_extra_endpoints() and 0xFFFF) != 24753) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_merge_backup() and 0xFFFF) != 17289) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_move_task() and 0xFFFF) != 48996) {
@@ -2937,6 +2944,12 @@ public interface KtNodeInterface {
     fun `measureExtraEndpoints`(`extra`: kotlin.UInt): kotlin.UInt
     
     /**
+     * Restore a backup on a device already in use: its tasks are added to the lists here with the same names (new
+     * lists for the others); the same file twice adds nothing.
+     */
+    fun `mergeBackup`(`backup`: kotlin.ByteArray, `password`: kotlin.String?): MergedItem
+    
+    /**
      * Move a task under `parent_id` (or the top level) to position `index` among its new
      * siblings. The order is shared with everyone in the list.
      */
@@ -3847,6 +3860,26 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
         it,
         
         FfiConverterUInt.lower(`extra`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Restore a backup on a device already in use: its tasks are added to the lists here with the same names (new
+     * lists for the others); the same file twice adds nothing.
+     */
+    @Throws(KtException::class)override fun `mergeBackup`(`backup`: kotlin.ByteArray, `password`: kotlin.String?): MergedItem {
+            return FfiConverterTypeMergedItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_merge_backup(
+        it,
+        
+        FfiConverterByteArray.lower(`backup`),
+        FfiConverterOptionalString.lower(`password`),_status)
 }
     }
     )
@@ -5440,6 +5473,58 @@ public object FfiConverterTypeListItem: FfiConverterRustBuffer<ListItem> {
             FfiConverterUByte.write(value.`vivid`, buf)
             FfiConverterOptionalString.write(value.`icon`, buf)
             FfiConverterString.write(value.`listType`, buf)
+    }
+}
+
+
+
+/**
+ * What a restore on a device in use added (APP-RULES 273/307).
+ */
+data class MergedItem (
+    /**
+     * Lists made for the backup's lists that had no namesake here.
+     */
+    var `lists`: kotlin.UInt
+    , 
+    /**
+     * Tasks added, and tasks already here.
+     */
+    var `added`: kotlin.UInt
+    , 
+    var `same`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMergedItem: FfiConverterRustBuffer<MergedItem> {
+    override fun read(buf: ByteBuffer): MergedItem {
+        return MergedItem(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MergedItem) = (
+            FfiConverterUInt.allocationSize(value.`lists`) +
+            FfiConverterUInt.allocationSize(value.`added`) +
+            FfiConverterUInt.allocationSize(value.`same`)
+    )
+
+    override fun write(value: MergedItem, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`lists`, buf)
+            FfiConverterUInt.write(value.`added`, buf)
+            FfiConverterUInt.write(value.`same`, buf)
     }
 }
 

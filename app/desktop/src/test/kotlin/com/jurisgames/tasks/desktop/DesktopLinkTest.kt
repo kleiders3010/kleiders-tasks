@@ -73,7 +73,7 @@ class DesktopLinkTest {
         check(desk.displayName() == "Alex")
         check(phone.recentLinks().single().name == "Alex's PC")
         rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("list-Groceries")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNode(hasTestTag("linkDevice") and hasText("Your devices (2)", substring = true)).assertExists()
+        rule.onNode(hasTestTag("devices") and hasText("Your devices (2)", substring = true)).assertExists()
         check(desk.devices().map { it.name }.toSet() == setOf("Pixel 7", "Alex's PC"))
         phone.close()
         desk.close()

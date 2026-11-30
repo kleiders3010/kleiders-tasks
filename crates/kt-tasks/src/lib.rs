@@ -1077,3 +1077,71 @@ impl kt_engine::replica::DocSemantics for TaskSemantics {
         rebase(base, local, target).map_err(|e| kt_engine::Error::Invalid(e.to_string()))
     }
 }
+
+/// A backup's list added into a list here (APP-RULES 273/307, Cada U-K2 sweep): each task joins the one under the
+/// same parent with the same id or the same title (any case), else it is added with its notes, done, star, reminder
+/// and repeat; subtasks follow their parent. Assignments, My Day and pictures stay with the device that made them.
+/// The same file twice adds nothing. Returns (tasks added, tasks already here).
+pub fn merge_into(doc: &LoroDoc, tasks_in: &[TaskView]) -> Result<(usize, usize)> {
+    fn walk(doc: &LoroDoc, parent: Option<&str>, here: &[TaskView], src: &[TaskView], n: &mut (usize, usize)) -> Result<()> {
+        for t in src {
+            let found = here.iter().find(|h| h.id == t.id || h.title.trim().to_lowercase() == t.title.trim().to_lowercase());
+            let (id, kids): (String, Vec<TaskView>) = match found {
+                Some(h) => {
+                    n.1 += 1;
+                    (h.id.clone(), h.children.clone())
+                }
+                None => {
+                    let id = add_task(doc, parent, &clean_name(&t.title))?;
+                    if !t.notes.is_empty() {
+                        set_notes(doc, &id, &t.notes)?;
+                    }
+                    if t.done {
+                        set_done(doc, &id, true)?;
+                    }
+                    if t.starred_ms.is_some() {
+                        set_star(doc, &id, true)?;
+                    }
+                    if t.remind_ms.is_some() {
+                        set_reminder(doc, &id, t.remind_ms)?;
+                    }
+                    if let Some(r) = t.repeat.as_deref().filter(|r| valid_repeat(r)) {
+                        set_repeat(doc, &id, Some(r))?;
+                    }
+                    n.0 += 1;
+                    (id, Vec::new())
+                }
+            };
+            walk(doc, Some(&id), &kids, &t.children, n)?;
+        }
+        Ok(())
+    }
+    let mut n = (0, 0);
+    walk(doc, None, &tasks(doc), tasks_in, &mut n)?;
+    Ok(n)
+}
+
+#[cfg(test)]
+mod merge_tests {
+    use super::*;
+
+    #[test]
+    fn a_backup_merges_into_a_list_in_use() {
+        // pinned: a person who already started on the new phone restores last month's backup
+        let old = LoroDoc::new();
+        init_list(&old, "Groceries").unwrap();
+        let milk = add_task(&old, None, "Milk").unwrap();
+        add_task(&old, Some(&milk), "Oat milk").unwrap();
+        let bread = add_task(&old, None, "Bread").unwrap();
+        set_notes(&old, &bread, "whole grain").unwrap();
+        let new = LoroDoc::new();
+        init_list(&new, "Groceries").unwrap();
+        add_task(&new, None, "milk").unwrap();
+        assert_eq!(merge_into(&new, &tasks(&old)).unwrap(), (2, 1), "Milk joins the one here; Oat milk and Bread come in");
+        let now = tasks(&new);
+        assert_eq!(now.len(), 2);
+        assert_eq!(now.iter().find(|t| t.title == "milk").unwrap().children.len(), 1, "the subtask goes under the task here");
+        assert_eq!(now.iter().find(|t| t.title == "Bread").unwrap().notes, "whole grain");
+        assert_eq!(merge_into(&new, &tasks(&old)).unwrap(), (0, 3), "the same file twice adds nothing");
+    }
+}

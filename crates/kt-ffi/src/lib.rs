@@ -1688,7 +1688,7 @@ impl KtNode {
     pub fn join_code(&self, words: String) -> Result<JoinResult, KtError> {
         let shared = kt_net::invite_net::parse_shared(&words).map_err(fail)?;
         if shared.kind == Some(CodeKind::Link) {
-            return Err(fail("This is a device link code, not an invite. Open ☰ › Link to my other device."));
+            return Err(fail("This is a device link code, not an invite. Open ☰ › Enter a link code."));
         }
         let code = shared.code;
         let direct: Vec<_> = shared.direct.into_iter().collect();
@@ -1697,7 +1697,7 @@ impl KtNode {
             let found = kt_net::invite_net::fetch(&layers, &code, CodeKind::Invite, &direct, Duration::from_millis(0)).await;
             let Some((rec, _)) = found else {
                 if kt_net::invite_net::fetch(&layers, &code, CodeKind::Link, &[], Duration::from_millis(0)).await.is_some() {
-                    return Err(fail("This is a device link code, not an invite. Open ☰ › Link to my other device."));
+                    return Err(fail("This is a device link code, not an invite. Open ☰ › Enter a link code."));
                 }
                 // Not out there yet, or no connection right now: keep looking.
                 self.add_pending_lookup(&words);
@@ -2226,5 +2226,31 @@ impl KtNode {
 
     pub fn data_dir(&self) -> String {
         self.data_dir.display().to_string()
+    }
+}
+
+/// What a restore on a device in use added (APP-RULES 273/307).
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct MergedItem {
+    /// Lists made for the backup's lists that had no namesake here.
+    pub lists: u32,
+    /// Tasks added, and tasks already here.
+    pub added: u32,
+    pub same: u32,
+}
+
+#[uniffi::export]
+impl KtNode {
+    /// Restore a backup on a device already in use: its tasks are added to the lists here with the same names (new
+    /// lists for the others); the same file twice adds nothing.
+    pub fn merge_backup(&self, backup: Vec<u8>, password: Option<String>) -> Result<MergedItem, KtError> {
+        let b = match kt_engine::replica::backup::open_with(&backup, password.as_deref()) {
+            Ok(b) => b,
+            Err(_) if kt_engine::replica::backup::needs_password(&backup) => return Err(fail(kt_engine::replica::backup::WRONG_PASSWORD)),
+            Err(_) => return Err(fail("This isn't a Tasks backup file.")),
+        };
+        let (lists, added, same) = self.app.merge_backup(&b).map_err(fail)?;
+        self.notify();
+        Ok(MergedItem { lists: lists as u32, added: added as u32, same: same as u32 })
     }
 }

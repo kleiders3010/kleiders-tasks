@@ -88,8 +88,15 @@ fun main(args: Array<String>) {
     application {
         var node by remember { mutableStateOf(first) }
         fun restoreInto(bytes: ByteArray, password: String?) {
+            // APP-RULES 273/307: a computer in use keeps its lists and gets the backup's tasks added
+            if (!node.isPristine()) {
+                com.jurisgames.tasks.ui.Notice.text = runCatching { node.mergeBackup(bytes, password) }
+                    .fold({ com.jurisgames.tasks.ui.mergedText(it) }, { com.jurisgames.tasks.ui.userError(it, tr("Restore failed")) })
+                return
+            }
             node = restoreNode(node, bytes, password).getOrElse { e ->
-                System.err.println("restore failed: ${e.message}") // prototype: no error UI yet
+                // a failed restore says why, on screen (Cada U-K11 sweep)
+                com.jurisgames.tasks.ui.Notice.text = com.jurisgames.tasks.ui.userError(e, tr("Restore failed"))
                 openNode()
             }
             node.startLive()

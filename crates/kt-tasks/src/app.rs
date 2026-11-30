@@ -459,6 +459,43 @@ impl App {
         Ok(kt_engine::replica::backup::seal_file(b"KTL1", b"kt/tasklist/v1", &body))
     }
 
+    /// APP-RULES 273/307 (Cada U-K2 sweep): a backup opened on a device already in use. The device keeps its
+    /// identity and lists; each list in the backup goes into the one here with the same name (or becomes a new
+    /// list), task by task, so the same file twice adds nothing. Every document is checked in the import sandbox
+    /// first. Returns (lists added, tasks added, tasks already here).
+    pub fn merge_backup(&self, b: &kt_engine::replica::backup::Backup) -> Result<(usize, usize, usize)> {
+        let mut found: Vec<(String, Vec<crate::TaskView>)> = Vec::new();
+        {
+            let r = self.lock();
+            for g in &b.groups {
+                for (_, _, snap) in &g.docs {
+                    let Ok(doc) = r.load_untrusted_snapshot(snap) else { continue };
+                    if doc_kind(&doc).as_deref() != Some("list") {
+                        continue;
+                    }
+                    found.push((crate::list_name(&doc), crate::tasks(&doc)));
+                }
+            }
+        }
+        let (mut lists, mut added, mut same) = (0, 0, 0);
+        for (name, tasks) in found {
+            let name = if name.trim().is_empty() { "My tasks".to_string() } else { name };
+            let here = self.lists().into_iter().find(|l| l.name.trim().eq_ignore_ascii_case(name.trim()));
+            let list = match here {
+                Some(l) => l,
+                None if tasks.is_empty() => continue,
+                None => {
+                    lists += 1;
+                    self.create_list(None, &name)?
+                }
+            };
+            let (a, s) = self.edit(&list, |d| crate::merge_into(d, &tasks))?;
+            added += a;
+            same += s;
+        }
+        Ok((lists, added, same))
+    }
+
     /// Import a `.tasklist` file as a new list in `group` (or the personal group). The
     /// history stays in the file; the new list starts from its current state.
     pub fn import_list_file(&self, group: Option<GroupId>, bytes: &[u8]) -> Result<ListInfo> {

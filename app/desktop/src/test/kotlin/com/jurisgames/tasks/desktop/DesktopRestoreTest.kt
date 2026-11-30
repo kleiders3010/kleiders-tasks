@@ -44,7 +44,7 @@ class DesktopRestoreTest {
         rule.onNodeWithTag("restore").performClick()
         rule.waitUntil(20_000) { rule.onAllNodes(hasTestTag("list-Diary")).fetchSemanticsNodes().isNotEmpty() }
         check(rule.onAllNodes(hasTestTag("restoredInfo")).fetchSemanticsNodes().isNotEmpty())
-        check(rule.onAllNodes(hasTestTag("restore")).fetchSemanticsNodes().isEmpty()) { "no restore offer once there are lists" }
+        check(rule.onAllNodes(hasTestTag("restore")).fetchSemanticsNodes().isNotEmpty()) { "Restore stays once there are lists (APP-RULES 273)" }
         val n = node.value
         check(n.displayName() == "Alex")
         check(n.tasks(n.lists().first { it.name == "Diary" }.id).single().title == "private note")
