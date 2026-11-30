@@ -45,7 +45,7 @@ val CORE_WORDS: Map<String?, String> = mapOf(
     "password too short" to "The password is too short.",  // built: a Rust core message (crates/), translated by tr() at run time
     "no link code found for these words: check them, or it may have expired" to "No link code has these words. Check them; a code also stops working after a while.",  // built: a Rust core message (crates/), translated by tr() at run time
     "This is a device link code, not an invite. Open ☰ › Link to my other device." to "This is a device link code, not an invite. Open ☰ › Link to my other device.",
-    "This is an invite to a list, not a device link. Open ☰ › Join a shared list." to "Esto es una invitación a una lista, no un vínculo de dispositivo. Abrí ☰ › Unirme a una lista compartida.",  // built: a Rust core message (crates/), translated by tr() at run time
+    "This is an invite to a list, not a device link. Open ☰ › Join a shared list." to "This is an invite to a list, not a device link. Open ☰ › Join a shared list.",  // built: a Rust core message (crates/), translated by tr() at run time
     "This isn't a Tasks backup file." to "This isn't a Tasks backup file.",
 )
 
