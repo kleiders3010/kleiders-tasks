@@ -45,8 +45,13 @@ object Repeat {
     fun label(rule: String): String {
         if (rule == "wd") return tr("Weekdays")
         val n = rule.dropLast(1).toInt()
-        val unit = when (rule.last()) { 'd' -> "day"; 'w' -> "week"; 'm' -> "month"; else -> "year" }
-        return if (n == 1) tr("Every $unit") else tr("Every {n} ${unit}s", "n" to n)
+        // literal keys, so the text checks (EveryTextHasSpanish, release preflight) can see each one
+        return if (n == 1) when (rule.last()) {
+            'd' -> tr("Every day"); 'w' -> tr("Every week"); 'm' -> tr("Every month"); else -> tr("Every year")
+        } else when (rule.last()) {
+            'd' -> tr("Every {n} days", "n" to n); 'w' -> tr("Every {n} weeks", "n" to n)
+            'm' -> tr("Every {n} months", "n" to n); else -> tr("Every {n} years", "n" to n)
+        }
     }
 }
 
