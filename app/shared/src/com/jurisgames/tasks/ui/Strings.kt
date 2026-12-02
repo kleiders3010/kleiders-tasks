@@ -40,6 +40,7 @@ fun userError(e: Throwable?, fallback: String): String {
 
 /** The engine's messages that reach people, in the app's own words (the keys are the engine's text). */
 val CORE_WORDS: Map<String?, String> = mapOf(
+    "someone already joined, so it stays shared" to "Someone already joined, so it stays shared.", // built: the engine's message (unshare_list), matched in userError
     "not a backup file" to "This isn't a Tasks backup file.",  // built: a Rust core message (crates/), translated by tr() at run time
     "wrong backup password" to "Wrong backup password.",
     "password too short" to "The password is too short.",  // built: a Rust core message (crates/), translated by tr() at run time
@@ -69,6 +70,10 @@ val ES: Map<String, String> = mapOf(
     "No link code has these words. Check them; a code also stops working after a while." to "Ningún código de vínculo tiene esas palabras. Revisalas; un código también deja de funcionar después de un tiempo.",
     "Invite made. Waiting for someone to join." to "Invitación creada. Esperando que alguien se una.",
     "Show invite" to "Ver invitación",
+    "Stop sharing" to "Dejar de compartir",
+    "{name} is on this device only again. The invite no longer opens it." to "{name}: otra vez solo en este dispositivo. La invitación ya no la abre.",
+    "Couldn't stop sharing" to "No se pudo dejar de compartir",
+    "Someone already joined, so it stays shared." to "Alguien ya se unió, así que se sigue compartiendo.",
     "Delete {name} for everyone?" to "¿Borrar {name} para todos?",
     "It is shared: it goes from every device that joined it." to "Está compartida: se borra de todos los dispositivos que se unieron.",
     "It goes from {people}'s devices too." to "También se borra de los dispositivos de {people}.",

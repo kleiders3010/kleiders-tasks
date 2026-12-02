@@ -313,6 +313,19 @@ private fun Home(env: Env, openedCode: String?) {
         share = { current?.let { l -> if (node.groups().find { it.id == l.groupId }?.personal == false) share(l) else askShare = l } },
         rename = { dialog = Dialog.Rename },
         style = { dialog = Dialog.Style },
+        // while nobody has joined, sharing can be taken back (Olla U-O8, APP-RULE 152); Undo shares it again
+        stopShare = {
+            current?.let { l ->
+                runCatching { node.unshareList(l.id) }.onSuccess { p ->
+                    open(p)
+                    env.changed()
+                    scope.launch {
+                        val r = snackbar.showSnackbar(tr("{name} is on this device only again. The invite no longer opens it.", "name" to l.name), actionLabel = tr("Undo"), duration = SnackbarDuration.Long)
+                        if (r == SnackbarResult.ActionPerformed) share(p)
+                    }
+                }.onFailure { e -> scope.launch { snackbar.showSnackbar(userError(e, tr("Couldn't stop sharing"))) } }
+            }
+        },
         undo = { dialog = Dialog.Undo },
         delete = { current?.let(::deleteList) },
     )
@@ -481,7 +494,7 @@ private fun Home(env: Env, openedCode: String?) {
 }
 
 class MenuActions(val join: () -> Unit, val linkThis: () -> Unit, val linkCode: () -> Unit, val settings: () -> Unit, val feedback: () -> Unit, val devices: () -> Unit = {})
-class ListActions(val share: () -> Unit, val rename: () -> Unit, val style: () -> Unit, val undo: () -> Unit, val delete: () -> Unit)
+class ListActions(val share: () -> Unit, val rename: () -> Unit, val style: () -> Unit, val undo: () -> Unit, val delete: () -> Unit, val stopShare: () -> Unit = {})
 
 @Composable
 private fun SidebarRow(l: ListItem?, selected: Boolean, label: String? = null, tagPrefix: String = "", onClick: () -> Unit) {
@@ -700,6 +713,7 @@ private fun ListPane(
             Row(Modifier.padding(start = if (onMenu != null) 52.dp else 16.dp, end = 8.dp).testTag("waitingJoin"), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Invite made. Waiting for someone to join."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
                 TextButton(onClick = listMenu.share) { Text(tr("Show invite")) }
+                TextButton(onClick = listMenu.stopShare, modifier = Modifier.testTag("stopShare")) { Text(tr("Stop sharing")) }
             }
         }
         if (shared && people.size > 1) {
